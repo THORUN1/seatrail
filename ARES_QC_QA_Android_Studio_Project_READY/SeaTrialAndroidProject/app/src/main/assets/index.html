@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#003D4C">
+  <title>ARES QC/QA</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="splash" aria-hidden="true">
+    <img src="ARES_Shipyard_Logo_Transparent.png" alt="ARES Shipyard">
+    <div class="splash-title">ARES QC/QA</div>
+    <div class="splash-line"></div>
+  </div>
+  <header class="app-header">
+    <div class="header-top">
+      <img class="brand-logo" src="ARES_Shipyard_Logo_Transparent.png" alt="ARES Shipyard">
+      <div class="header-titles">
+        <h1>ARES QC/QA</h1>
+        <div class="subtitle" id="headerSub">QC/QA TEST FORMS · FAT / HAT / SAT</div>
+        <div class="eyebrow">Çevrimdışı deniz tecrübesi uygulaması</div>
+      </div>
+      <div class="save-chip" id="saveChip">
+        <span class="save-dot" id="saveDot"></span>
+        <span id="saveText">Hazır</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ANA MENÜ (FORM MENÜSÜ) -->
+    <section id="viewHome">
+      <div class="card">
+        <div class="card-title-row">
+          <h2>Form Menüsü (10 Test)</h2>
+          <span class="pill" id="homeSummaryPill">0 kayıt</span>
+        </div>
+        <p class="muted">Doldurmak istediğiniz formu seçin. Her form ayrı ayrı taslak olarak otomatik kaydedilir ve birden fazla kayıt oluşturulabilir.</p>
+        <div class="menu-list" id="menuList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2>Kayıtlı Formlarım</h2>
+          <span class="pill" id="recordsCountPill">0 kayıt</span>
+        </div>
+        <div class="chip-row" id="recordFilterChips"></div>
+        <div id="recordsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Excel, PDF ve Yedek Dışa Aktarma</h2>
+        <p class="muted">Tüm kayıtlı formlarınızı tek bir çok sayfalı Excel (.xlsx) dosyası veya şemalı PDF raporu olarak İndirilenler klasörüne kaydedin ve paylaşın.</p>
+        <div class="btn-row">
+          <button class="btn green" onclick="exportAllXlsx(false)">Excel (.xlsx) İndir</button>
+          <button class="btn navy" onclick="exportAllPdf(false)">PDF Rapor İndir</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn outline" onclick="exportAllXlsx(true)">Excel Paylaş</button>
+          <button class="btn outline" onclick="exportAllPdf(true)">PDF Paylaş</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" onclick="exportJsonBackup()">JSON Yedek İndir</button>
+          <button class="btn secondary" onclick="importJsonBackup()">JSON Yedek Yükle</button>
+        </div>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden">
+      </div>
+    </section>
+
+    <!-- FORM EKRANI -->
+    <section id="viewForm" class="hidden">
+      <div class="form-toolbar">
+        <div class="toolbar-left">
+          <button class="btn secondary sm" onclick="goHome()">← Menü</button>
+          <button class="btn outline sm" onclick="startNewBlankForm()">+ Yeni</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn green sm" onclick="exportActiveXlsx(false)">.xlsx</button>
+          <button class="btn navy sm" onclick="exportActivePdf(false)">PDF</button>
+          <button class="btn outline sm" onclick="printActiveForm()">Yazdır</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 14px">
+        <div class="card-title-row" style="margin-bottom:4px">
+          <div>
+            <span class="pill" id="formNoBadge">Form 1/10</span>
+            <span class="pill draft hidden" id="formEditBadge">Taslak</span>
+          </div>
+          <button class="btn secondary sm" id="copyVesselBtn" onclick="copyLastVesselInfo()">Son gemi bilgisi</button>
+        </div>
+        <h2 id="formTitle" style="font-size:18px;margin-top:4px"></h2>
+        <p class="muted" id="formTrSub"></p>
+      </div>
+
+      <div id="formContainer"></div>
+
+      <div class="card">
+        <div class="btn-row">
+          <button class="btn teal" onclick="saveCurrentRecord(false)">Kaydı Kaydet</button>
+          <button class="btn navy" onclick="saveCurrentRecord(true)">Kaydet ve Menüye Dön</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn green" onclick="exportActiveXlsx(true)">Excel Paylaş</button>
+          <button class="btn outline" onclick="exportActivePdf(true)">PDF Paylaş</button>
+        </div>
+        <button class="btn red-soft full" style="margin-top:8px" onclick="clearCurrentDraft()">Bu formu temizle / sıfırla</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="btn secondary" onclick="goHome()">Form Menüsü</button>
+    <button class="btn green" id="navXlsxBtn" onclick="handleNavXlsx()">Excel (.xlsx)</button>
+    <button class="btn navy" id="navPdfBtn" onclick="handleNavPdf()">PDF</button>
+  </nav>
+
+
+    <section id="projectPortal" class="portal">
+      <div class="portal-hero"><img src="ARES_Shipyard_Logo_Transparent.png" alt="ARES Shipyard"><h2>ARES SHIPYARD</h2><p>QC/QA TEST FORMS</p></div>
+      <div id="projectStage" class="portal-card"><h2>Test aşaması seç</h2><div class="stage-grid"><button onclick="chooseStage('FAT')">FAT<span>FACTORY TEST</span></button><button onclick="chooseStage('HAT')">HAT<span>HARBOUR TEST</span></button><button onclick="chooseStage('SAT')">SAT<span>SEA TRIAL TEST</span></button></div></div>
+      <div id="projectList" class="portal-card hidden"><div class="portal-head"><button class="btn secondary sm" onclick="showStages()">← Aşamalar</button><h2>Projeler</h2></div><div id="projects"></div><button class="btn teal full" onclick="addProject()">＋ Yeni Proje Ekle</button></div>
+      <div id="stageMenu" class="portal-card hidden"><div class="portal-head"><button class="btn secondary sm" onclick="showProjects()">← Projeler</button><h2 id="stageHeading"></h2></div><div id="stageForms"></div></div>
+      <div id="fatFormView" class="portal-card hidden"><div class="portal-head"><button class="btn secondary sm" onclick="showStageMenu()">← Formlar</button><h2 id="fatTitle"></h2></div><div id="fatFields"></div><button class="btn teal full" onclick="saveFatForm()">Kaydet</button></div>
+    </section>
+
+  <div id="toast"></div>
+
+  <div id="imgModal" class="modal hidden" onclick="closeImgModal()">
+    <img id="imgModalEl" src="" alt="Diyagram">
+    <button class="btn secondary" onclick="closeImgModal()">Kapat</button>
+  </div>
+
+  <script src="forms_schema.js"></script>
+  <script src="app.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
